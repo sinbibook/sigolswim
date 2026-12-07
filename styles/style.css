@@ -448,7 +448,7 @@
 #roomList .room_list{display:flex;position:relative;pointer-events:none}
 #roomList .room_list.on{pointer-events:auto}
 #roomList .room_list a.link {position:absolute;left:0;top:0;width:50%;height:100%;z-index:1; pointer-events: auto; }
-#roomList .room_list .img{opacity:1;transform:translateX(-60px);width:750px;;background:center no-repeat;background-size:cover;transition:all .8s cubic-bezier(0.165, 0.840, 0.440, 1)}
+#roomList .room_list .img{opacity:1;transform:translateX(-60px);width:750px;min-height:450px;background:center no-repeat;background-size:cover;transition:all .8s cubic-bezier(0.165, 0.840, 0.440, 1)}
 #roomList .room_list .info{opacity:0;transform:translateX(60px);display:flex;flex-flow:column;position:relative;width:calc(100% - 750px);padding:238px 0 0 100px;border-top:1px solid rgba(120, 102, 89, 0.25);transition:all .8s cubic-bezier(0.165, 0.840, 0.440, 1)}
 #roomList .room_list .info .name{padding-bottom:20px;font-size:38px;font-weight:300;color:var(--color-secondary);text-transform:uppercase;font-family: var(--font-ko-main);}
 #roomList .room_list .info .desc{padding-top:60px;color:#333;opacity:0.7;word-break:keep-all}
@@ -568,7 +568,9 @@
     #roomList .controls {display:block}
     #roomList .room_slide{padding-bottom:70px;height:auto}
     #roomList .room_list{flex-direction:column;gap:30px}
-    #roomList .room_list .img{margin:auto;width:80%;height:350px;transform:none;order:2}
+    /* 모바일: 썸네일을 자르지 않고 원본 비율 그대로 (PC용 min-height 450 해제) */
+    #roomList .room_list .img{margin:auto;width:80%;height:auto;min-height:0;transform:none;order:2}
+    #roomList .room_list .img img{display:block;height:auto !important}
     #roomList .room_list .info{align-items:center;padding:70px 0 0 0;margin:0 auto;width:100%}
     #roomList .room_list .info .name{padding-bottom:10px;font-size:20px}
     #roomList .room_list .info ul{gap:20px}
@@ -603,7 +605,7 @@
     #roomList .tit_area div p{padding-top:5px;font-size:22px}
     #roomList .room_slide{padding-bottom:60px}
     #roomList .room_list{gap:25px}
-    #roomList .room_list .img{width:65%;height:200px}
+    #roomList .room_list .img{width:65%}
     #roomList .room_list .info{padding:60px 0 0 0}
     #roomList .room_list .info .name{padding-bottom:5px;font-size:18px}
     #roomList .room_list .info ul li{font-size:13px}
@@ -624,7 +626,7 @@
     #roomList .tit_area > b{padding-top:8px}
     #roomList .tit_area div p{padding-top:3px;font-size:20px}
     #roomList .room_list{gap:23px}
-    #roomList .room_list .img{height:220px;width:70%}
+    #roomList .room_list .img{width:70%}
     #roomList .room_list .info .name{padding-bottom:8px;font-size:16px}
     #roomList .room_list .info .desc{padding-top:8px}
     #roomList .room_btn{margin-top:18px}

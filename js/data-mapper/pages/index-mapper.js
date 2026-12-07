@@ -274,7 +274,6 @@
 
       var imgDiv = document.createElement('div');
       imgDiv.className = 'img';
-      imgDiv.style.minHeight = '450px';
       imgDiv.style.zIndex = '0';
       imgDiv.style.overflow = 'hidden';
 
