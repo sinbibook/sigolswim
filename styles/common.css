@@ -438,7 +438,7 @@ background-image: url(../images/icon_down.png);background-repeat: no-repeat; bac
    customFields.footer.ruralStayMark 가 있을 때만 매퍼가 노출한다(마크업 기본 숨김).
    우측 정보 칸 맨 위(예약문의 위)에 정보 텍스트와 같은 정렬로 둔다.
    세로형(마크 + 신고번호 박스)이라 폭을 고정(PC 180px / 모바일 160px)하고 높이는 비율에 맡긴다.
-   신고번호가 읽히도록 모바일에서도 160px 아래로 줄이지 않는다.
+   신고번호가 읽히도록 모바일에서도 160px 아래로 줄이지 않는다. 단 여러 장(최대 3장)은 한 줄에 두고, 칸이 모자라면 매퍼가 장마다 max-width 를 나눠 함께 줄인다.
    #sh_ft 는 PC 380px / 태블릿 583px 고정 높이라 이미지가 들어가면 넘친다.
    매퍼가 붙이는 .has-rural-stay-mark 일 때만 높이를 내용에 맡기고(기존 높이는 최소값으로 유지)
    좌우 칸을 늘려 좌측 copyright 가 바닥에 붙는 기존 배치를 지킨다. */
