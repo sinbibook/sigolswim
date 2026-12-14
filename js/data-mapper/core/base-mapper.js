@@ -35,6 +35,35 @@
     this.mapPage();
   };
 
+  // 이용안내에서 채널 전용 블록 걷어내기
+  //
+  // 어드민은 블록정보 탭의 켜진 블록을 `[블록명]\n내용` 으로 이어 붙여 `property.usageGuide` 를 만든다.
+  // 2026-12-04 에 생긴 Trip 채널 문구 블록 4개(info_intro 소개 · info_resv 예약안내 ·
+  // info_traffic 교통정보 · info_etc_airbnb 시설안내(에어비앤비))도 어드민이 채널 전용으로
+  // 빼지 않아 이용안내 뒤에 붙는다. 내용이 앞 블록(입퇴실 · 인원추가 · 바베큐 · 애견)을
+  // 통째로 되풀이해서 홈페이지 이용안내가 두세 번 중복으로 보였다(2026-12-07 강릉 수와래).
+  // ⚠️ 블록 머리(`[블록명]`)는 첫 줄이거나 빈 줄 바로 다음 줄이다 — 블록 안 소제목
+  //    (`[주변관광지]` 처럼 머리 바로 아래 붙은 줄)은 머리로 보지 않는다.
+  // ⚠️ 다 걷어내 비면 '' 를 돌려줘 호출부 firstText 가 다음 폴백으로 넘어가게 한다.
+  var CHANNEL_BLOCK_TITLES = ['소개', '예약안내', '교통정보', '시설안내(에어비앤비)'];
+  BaseDataMapper.prototype.stripChannelBlocks = function (value) {
+    if (value === null || value === undefined) return value;
+    var lines = String(value).replace(/\r\n?/g, '\n').split('\n');
+    var out = [];
+    var skipping = false;
+    for (var i = 0; i < lines.length; i++) {
+      var m = /^\[(.+)\]$/.exec(lines[i].trim());
+      if (m && (i === 0 || lines[i - 1].trim() === '')) {
+        skipping = CHANNEL_BLOCK_TITLES.indexOf(m[1].trim()) !== -1;
+      }
+      if (!skipping) out.push(lines[i]);
+    }
+    return out
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  };
+
   // ── 데이터 접근 헬퍼 ──────────────────────────────────────
   BaseDataMapper.prototype.getProperty = function () {
     return (this.data && this.data.property) || {};
@@ -81,6 +110,27 @@
     var logos = images[0].logo;
     var selected = logos.find(function (l) { return l.isSelected; });
     return selected ? selected.url : (logos[0] ? logos[0].url : '');
+  };
+
+  // 메뉴가 열려 헤더가 흰 배경이 될 때 쓰는 컬러 로고 (원본 b_logo.png).
+  //   1) customFields.pages.index.sections[0].signature.images[isSelected] — 백오피스 홈 > 특색 섹션, E형 화면이 쓰지 않는 칸 (J·KIDS2 의 흰 로고 칸과 같은 방식)
+  //   2) 로고 칸에 올린 이미지 중 대표로 선택되지 않은 첫 번째 — 어드민 미리보기는 대표 로고만 넘겨서 배포된 사이트에서만 보인다
+  // 둘 다 없으면 ''.
+  BaseDataMapper.prototype.getColorLogo = function () {
+    var hp = this.getHomepage();
+    var index = this.getPages().index;
+    var section = (index && index.sections && index.sections[0]) || {};
+    var slot = ((section.signature || {}).images || []).filter(function (i) {
+      return i && i.url && i.isSelected;
+    })[0];
+    if (slot) return slot.url;
+
+    var logos = (hp.images && hp.images[0] && hp.images[0].logo) || [];
+    var main = this.getLogo();
+    var others = logos.filter(function (l) {
+      return l && l.url && !l.isSelected && l.url !== main;
+    }).sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
+    return others.length ? others[0].url : '';
   };
 
   // realtimeBookingId 는 "실시간예약링크" 같은 플레이스홀더/설명 문구가 그대로 들어올 수 있다.

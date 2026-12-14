@@ -31,9 +31,11 @@ body{font-size:0.81em}
 #shGnb{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);width:100%;height:90px;max-width:1400px}
 .sh_lnb_bg{display:none;position:absolute;top:0;left:0;width:100%;height:550px;background-color:#fff}
 
-/* 로고*/
-.sh_logo {position:relative;width:140px;}
-.sh_logo img {width:100%;height:auto;display:block;}
+/* 로고 — 원본처럼 파일 원래 크기로 보여 주고, 큰 파일만 270×80 안으로 줄인다.
+   자리(.sh_logo)는 로고 크기와 상관없이 270px 로 고정해 대메뉴 시작 위치가 숙소마다 달라지지 않는다 */
+.sh_logo {position:relative;flex:0 0 270px;width:270px;}
+.sh_logo a {width:max-content;}
+.sh_logo img {display:block;width:auto;height:auto;max-width:270px;max-height:80px;}
 .sh_logo .logo-pc {display:block;transition:opacity .2s;}
 .sh_logo .logo-m {display:none;}
 
@@ -44,32 +46,37 @@ body{font-size:0.81em}
 /* 헤더 주입 직후 ~ 매퍼가 src 를 넣기 전까지는 src 없는 <img> 가
    깨진 이미지 아이콘 + alt("로고") 로 깜박이므로 숨긴다 */
 img[data-logo]:not([src]),
-img[data-logo][src=""] {visibility:hidden;}
+img[data-logo][src=""],
+img[data-logo-on]:not([src]) {visibility:hidden;}
 
-/* 메뉴 오픈(#shGnb.on) 시 로고도 대메뉴 텍스트와 동일하게 secondary 색으로 전환.
-   업체별 컬러 로고 파일이 따로 없으므로, 로고 이미지의 알파를 mask 로 써서
-   --color-secondary 를 칠한다. --logo-src / data-logo-ready 는 header-footer-mapper 가 주입 */
-html[data-logo-ready] .sh_logo .logo-pc,
-html[data-logo-ready] .sh_logo .logo-m {position:absolute;left:0;top:0;width:100%;}
-html[data-logo-ready] .sh_logo .logo-pc {position:static;}
+/* 메뉴 오픈(#shGnb.on) 시 로고 전환. data-logo-ready / --logo-src / data-logo-color 는 header-footer-mapper 가 주입.
+   - 컬러 로고(base-mapper getColorLogo)가 있으면(data-logo-color) 그 파일을 원래 색 그대로 보여 준다.
+   - 없으면 대표 로고의 알파를 mask 로 써서 대메뉴 텍스트와 같은 --color-secondary 를 칠한다. */
 html[data-logo-ready] .sh_logo .logo-m {
-    display:block;opacity:0;transition:opacity .2s;
+    display:block;position:absolute;left:0;top:50%;transform:translateY(-50%);
+    opacity:0;pointer-events:none;transition:opacity .2s;
+}
+html[data-logo-ready]:not([data-logo-color]) .sh_logo .logo-m {
     background-color:var(--color-secondary);
     -webkit-mask:var(--logo-src) no-repeat center / contain;
     mask:var(--logo-src) no-repeat center / contain;
 }
-html[data-logo-ready] .sh_logo .logo-m img {visibility:hidden;}
+html[data-logo-ready]:not([data-logo-color]) .sh_logo .logo-m img {visibility:hidden;}
 html[data-logo-ready] #shGnb.on .sh_logo .logo-pc {display:block;opacity:0;}
-html[data-logo-ready] #shGnb.on .sh_logo .logo-m {opacity:1;}
+html[data-logo-ready] #shGnb.on .sh_logo .logo-m {opacity:1;pointer-events:auto;}
 
 /*header*/
 #shGnb .sh_nav ul,
 #shGnb .sh_nav ul .depth1, {position:absolute;left:50%;top:50%;transform:translate(-50%, -50%);width:max-content}
-#shGnb .sh_nav {position:relative;z-index:90; text-align:center; font-size:0; display:block;padding-left:150px}
+#shGnb .sh_nav {position:relative;z-index:90; text-align:center; font-size:0; display:block;padding-left:20px;white-space:nowrap}
 #shGnb .sh_nav:after {content:'';display:block;clear:both;}
 #shGnb .sh_nav ul,
 #shGnb .sh_nav ul .depth1 {display:inline-block;vertical-align:middle;font-size:15px;position:relative;}
-#shGnb .sh_nav ul .depth1 .depth1_a {line-height:6.25;display:block;padding:0 61px;transition:none;letter-spacing:0; text-transform:uppercase;}
+/* 좌우 여백은 화면이 좁아지면 함께 줄여, 대메뉴가 두 줄로 밀리거나 YBS 와 겹치지 않게 한다.
+   TRAVEL 이 꺼져 대메뉴가 4개면(data-travel="off", 매퍼가 루트에 찍음) 자리가 남으므로 덜 줄인다 */
+#shGnb {--gnb-gap:clamp(20px, calc(10vw - 80px), 61px);}
+[data-travel='off'] #shGnb {--gnb-gap:clamp(20px, calc((90vw - 640px) / 7), 61px);}
+#shGnb .sh_nav ul .depth1 .depth1_a {line-height:6.25;display:block;padding:0 var(--gnb-gap);transition:none;letter-spacing:0; text-transform:uppercase;}
 #shGnb .sh_nav ul .depth1 .depth1_a span{display: block;font-weight: 400;color: #fff;transition: all .2s;font-family: var(--font-en-main), var(--font-ko-sub);}
 #shGnb.on .sh_nav ul .depth1 .depth1_a span{color:var(--color-secondary);}
 #shGnb .sh_nav ul .depth1 .depth_box {display: block; position: absolute;left: 50%;transform: translateX(-50%);min-width: 100%; width: max-content;max-width:220px;min-height: 145px;max-height:440px;overflow-y:auto;overflow-x:hidden;}
@@ -134,7 +141,9 @@ html[data-logo-ready] #shGnb.on .sh_logo .logo-m {opacity:1;}
 #topmenuM{display:none;position:relative;width:100%;min-height:66px;padding:15px 15px 15px 15px;line-height:1.8;font-family:var(--font-ko-main);font-weight:400}	
 /* 로고 */
 #m_logo{position:relative}
-#m_logo a{display:inline-block}
+#m_logo a{display:block;width:max-content}
+/* PC 와 같이 파일 원래 크기(최대 270×80), 폰(480px 이하)에서는 원본처럼 160px 안으로 줄인다 */
+#m_logo img{display:block;width:auto;height:auto;max-width:270px;max-height:80px}
 /* 전화걸기 */
 #topmenuM .tel{display:block;position:absolute;right:15px;top:10px;width:45px;height:45px;border-radius:50%;font-size:20px;text-align:center;line-height:40px;color:#fff;background-color:#978468}
 
@@ -209,8 +218,8 @@ background-image: url(../images/icon_down.png);background-repeat: no-repeat; bac
 #sh_ft{overflow:hidden;width:100%;height:380px;font-size:15px;line-height:1.6;color:rgba(255, 255, 255, 0.3);background:var(--color-secondary);font-family:var(--font-ko-sub)} 
 #sh_ft .flex{display:flex;align-items:flex-start;height:100%}
 #sh_ft .left{display:flex;flex-direction:column;justify-content:space-between;width:60%;height:100%;padding:105px 20px 45px 210px}
-#sh_ft .left .menu > a.ft-logo{display:inline-block;width:140px}
-#sh_ft .left .menu > a.ft-logo img{width:100%;height:auto;display:block}
+#sh_ft .left .menu > a.ft-logo{display:inline-block}
+#sh_ft .left .menu > a.ft-logo img{display:block;width:auto;height:auto;max-width:270px;max-height:80px}
 #sh_ft .left .menu .ft_nav{padding-top:60px}
 #sh_ft .left .menu .ft_nav > ul{display:flex;align-items:flex-start;gap:60px}
 #sh_ft .left .menu .ft_nav > ul > li{display:flex;align-items:flex-start;flex-direction:column;gap:15px}
@@ -324,7 +333,7 @@ background-image: url(../images/icon_down.png);background-repeat: no-repeat; bac
 #sh_ft .right .admin{justify-content:end;padding-left:0px;padding-right:20px;height:55px}
 }
 @media (max-width:480px){
-#m_logo img{width:130px;}
+#m_logo img{max-width:160px;max-height:56px}
 #sh_hd.sub #topmenuM{position:relative;background-color:rgba(0,0,0, 0.7)}
 #sh_hd.sub{position:relative;}
 #sh_ft .left .menu .ft_nav{display:none}
