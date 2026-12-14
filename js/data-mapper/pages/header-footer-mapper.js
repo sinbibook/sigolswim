@@ -90,6 +90,8 @@
     document.querySelectorAll('[data-travel-menu]').forEach(function (el) {
       el.style.display = hide ? 'none' : '';
     });
+    // PC 대메뉴 여백 기준 (common.css --gnb-gap)
+    document.documentElement.setAttribute('data-travel', hide ? 'off' : 'on');
   };
 
   // MAPPER: footer 대메뉴 → 헤더 각 대메뉴의 첫 서브메뉴로 이동
@@ -112,22 +114,23 @@
     }
   };
 
-  // MAPPER: homepage.images[0].logo[isSelected].url
+  // MAPPER: homepage.images[0].logo[isSelected].url → [data-logo] (크기는 common.css)
+  //         getColorLogo() → [data-logo-on] (메뉴가 열렸을 때 컬러 로고, 없으면 대표 로고)
   HeaderFooterMapper.prototype.mapLogo = function () {
     var logoUrl = this.getLogo();
-    var els = document.querySelectorAll('[data-logo]');
+    var colorUrl = logoUrl ? this.getColorLogo() : '';
+    var els = document.querySelectorAll('[data-logo], [data-logo-on]');
     if (!els || !els.length) return;
 
     els.forEach(function (el) {
-      el.style.width = '140px';
-      el.style.height = 'auto';
-
       if (logoUrl) {
         // 실제 로고 적용 + placeholder 클래스 제거(회색 배경 잔존 방지)
-        ImageHelpers.setImage(el, logoUrl, '로고');
+        el.style.width = '';
+        ImageHelpers.setImage(el, el.hasAttribute('data-logo-on') ? (colorUrl || logoUrl) : logoUrl, '로고');
         el.setAttribute('data-logo-mapped', '');
       } else if (!el.hasAttribute('data-logo-mapped')) {
         // 이전 실행에서 실제 로고가 이미 들어갔다면 placeholder로 덮어쓰지 않음
+        el.style.width = '140px';
         ImageHelpers.applyPlaceholder(el);
       }
     });
@@ -139,6 +142,7 @@
     if (logoUrl) {
       root.style.setProperty('--logo-src', 'url("' + String(logoUrl).replace(/"/g, '%22') + '")');
       root.setAttribute('data-logo-ready', '');
+      root.toggleAttribute('data-logo-color', !!colorUrl);
     } else if (!root.hasAttribute('data-logo-ready')) {
       root.style.removeProperty('--logo-src');
     }

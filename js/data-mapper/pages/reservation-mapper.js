@@ -76,7 +76,8 @@
     // 예약안내: property.usageGuide (\n→<br>)
     var guideEl = document.querySelector('[data-reservation-guide]');
     if (guideEl) {
-      var guideText = prop.usageGuide || '';
+      // ⚠️ usageGuide 뒤에 붙는 채널 문구 블록은 걷어낸다 (base-mapper stripChannelBlocks)
+      var guideText = this.stripChannelBlocks(prop.usageGuide) || '';
       guideEl.innerHTML = guideText
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
